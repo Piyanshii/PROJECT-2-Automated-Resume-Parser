@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Search Resumes · Automated Resume Parser</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Search through parsed resumes stored by the Automated Resume Parser."
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="page">
+      <header class="page-header">
+        <h1 class="app-title">Search Parsed Resumes</h1>
+        <p class="app-subtitle">
+          Type a name, email, phone number, skill or keyword from the resume.
+        </p>
+      </header>
+
+      <main class="page-main">
+        <section class="card upload-card">
+          <h2 class="section-title">Search</h2>
+          <form
+            class="upload-form"
+            method="GET"
+            action="{{ url_for('search_resumes') }}"
+          >
+            <div class="form-row">
+              <label for="q" class="field-label">Search query</label>
+              <input
+                type="text"
+                id="q"
+                name="q"
+                value="{{ query or '' }}"
+                placeholder="e.g. Python, john@example.com, React developer"
+                required
+              />
+            </div>
+            <button type="submit" class="primary-button">Search</button>
+            <p class="helper-text">
+              If you leave the box filled and hit search, we’ll look in name,
+              email, phone, skills and full resume text.
+            </p>
+          </form>
+        </section>
+
+        <section class="card result-card">
+          <h2 class="section-title">
+            Results{% if resumes %} ({{ resumes|length }}){% endif %}
+          </h2>
+
+          {% if not resumes %}
+          <p class="helper-text">
+            No resumes found yet. Try uploading one first from the home page.
+          </p>
+          {% else %}
+          <div class="info-grid">
+            {% for r in resumes %}
+            <article class="info-item info-item-full">
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  gap: 12px;
+                  align-items: flex-start;
+                "
+              >
+                <div>
+                  <span class="info-label">Name</span>
+                  <span class="info-value">{{ r.name or 'Unknown' }}</span>
+                </div>
+                <div>
+                  <span class="info-label">Uploaded</span>
+                  <span class="info-value"
+                    >{{ r.created_at.strftime('%Y-%m-%d %H:%M') if r.created_at
+                    else '—' }}</span
+                  >
+                </div>
+              </div>
+
+              <div
+                style="
+                  margin-top: 8px;
+                  display: grid;
+                  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+                  gap: 8px;
+                "
+              >
+                <div>
+                  <span class="info-label">Email</span>
+                  <span class="info-value">{{ r.email or 'Not Found' }}</span>
+                </div>
+                <div>
+                  <span class="info-label">Phone</span>
+                  <span class="info-value">{{ r.phone or 'Not Found' }}</span>
+                </div>
+                <div>
+                  <span class="info-label">Skills</span>
+                  <span class="info-value">{{ r.skills or 'Not Found' }}</span>
+                </div>
+              </div>
+
+              <div style="margin-top: 10px">
+                <span class="info-label">Resume preview</span>
+                <pre class="resume-text" style="max-height: 180px">
+{{ (r.resume_text or '')[:1500] }}</pre
+                >
+              </div>
+            </article>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </section>
+      </main>
+
+      <footer class="page-footer">
+        <p>
+          <a
+            href="{{ url_for('home') }}"
+            style="color: #2563eb; text-decoration: none"
+            >← Back to upload</a
+          >
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>

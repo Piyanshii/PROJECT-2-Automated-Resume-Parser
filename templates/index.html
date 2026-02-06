@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Automated Resume Parser</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Upload a PDF resume and automatically extract key details like name, email, phone and skills."
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="page">
+      <header class="page-header">
+        <h1 class="app-title">Automated Resume Parser</h1>
+        <p class="app-subtitle">
+          Upload a PDF resume to automatically extract key candidate
+          information.
+        </p>
+      </header>
+
+      <main class="page-main">
+        <section class="card upload-card">
+          <h2 class="section-title">Upload your resume</h2>
+          <form class="upload-form" method="POST" enctype="multipart/form-data">
+            <div class="form-row">
+              <label for="resume" class="field-label">Choose a PDF file</label>
+              <input
+                type="file"
+                id="resume"
+                name="resume"
+                accept=".pdf"
+                required
+              />
+            </div>
+            <button type="submit" class="primary-button">
+              Upload &amp; Parse
+            </button>
+            <p class="helper-text">
+              Only PDF resumes are supported at the moment.
+            </p>
+          </form>
+          <p class="helper-text" style="margin-top: 18px">
+            Want to browse everything you've uploaded?
+            <a
+              href="{{ url_for('search_resumes') }}"
+              style="color: #2563eb; text-decoration: none"
+              >Search stored resumes →</a
+            >
+          </p>
+        </section>
+
+        {% if data %}
+        <section class="card result-card">
+          <h2 class="section-title">Extracted Information</h2>
+
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Name</span>
+              <span class="info-value">{{ data.name }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Email</span>
+              <span class="info-value">{{ data.email }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Phone</span>
+              <span class="info-value">{{ data.phone }}</span>
+            </div>
+            <div class="info-item info-item-full">
+              <span class="info-label">Skills</span>
+              <span class="info-value">
+                {% if data.skills %} {{ data.skills | join(', ') }} {% else %}
+                Not Found {% endif %}
+              </span>
+            </div>
+          </div>
+
+          <h3 class="section-subtitle">Full Resume Text</h3>
+          <pre class="resume-text">{{ data.resume_text }}</pre>
+        </section>
+        {% endif %}
+      </main>
+    </div>
+  </body>
+</html>
